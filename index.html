@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I253C - Aljabar Linier Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.22), transparent 24%),
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.2), transparent 22%),
+                linear-gradient(135deg, #07131b 0%, #14283a 44%, #274235 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            inset: auto;
+            width: 300px;
+            height: 300px;
+            border-radius: 9999px;
+            filter: blur(90px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::before { top: -70px; left: -90px; background: #34d399; }
+        body::after { bottom: -80px; right: -70px; background: #f59e0b; }
+        .leaf-scene {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .leaf {
+            position: absolute;
+            top: -8%;
+            display: inline-block;
+            font-size: 1.2rem;
+            opacity: 0.75;
+            animation: fall linear infinite;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+        }
+        @keyframes fall {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate3d(0, 110vh, 0) rotate(360deg);
+            }
+        }
+        .glass-card {
+            background: rgba(10, 20, 28, 0.82);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 18px 45px rgba(1, 10, 17, 0.32);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(52, 211, 153, 0.35);
+            box-shadow: 0 20px 50px rgba(1, 10, 17, 0.38);
+        }
+        .matrix-bracket { border-left: 2px solid #34d399; border-right: 2px solid #f59e0b; border-radius: 4px; }
+        .tab-btn { transition: all 0.2s ease; }
+        .tab-btn:hover { transform: translateX(4px); }
+        .input-field {
+            background: rgba(2, 10, 20, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .input-field:focus {
+            border-color: rgba(52, 211, 153, 0.75);
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+            transform: translateY(-1px);
+        }
+        .hero-badge {
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(245, 158, 11, 0.18));
+            border: 1px solid rgba(52, 211, 153, 0.25);
+        }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+    <div class="leaf-scene" aria-hidden="true">
+        <span class="leaf" style="left: 5%; animation-duration: 11s; animation-delay: 0s;">🍃</span>
+        <span class="leaf" style="left: 16%; animation-duration: 14s; animation-delay: 2s; font-size: 1rem;">🍂</span>
+        <span class="leaf" style="left: 28%; animation-duration: 13s; animation-delay: 1s;">🍁</span>
+        <span class="leaf" style="left: 42%; animation-duration: 16s; animation-delay: 4s; font-size: 0.95rem;">🍃</span>
+        <span class="leaf" style="left: 58%; animation-duration: 12s; animation-delay: 3s;">🍂</span>
+        <span class="leaf" style="left: 72%; animation-duration: 15s; animation-delay: 5s; font-size: 1rem;">🍁</span>
+        <span class="leaf" style="left: 84%; animation-duration: 10s; animation-delay: 2.5s;">🍃</span>
+        <span class="leaf" style="left: 92%; animation-duration: 13.5s; animation-delay: 6s; font-size: 0.95rem;">🍂</span>
+    </div>
+
+    <header class="border-b border-white/10 bg-emerald-950/40 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 via-lime-400 to-amber-500 shadow-lg shadow-emerald-500/20">
+                    <span class="text-lg font-black text-slate-950">∑</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-emerald-300 via-lime-300 to-amber-400 bg-clip-text text-transparent">I253C - Aljabar Linier</h1>
+                    <p class="text-xs text-gray-400">Dosen Pengampu: Arif Tri Widiyatmoko, S.T., M.Sc.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center">
+                <span class="text-[10px] bg-gray-800/70 px-2 py-1 rounded-full text-gray-300 border border-gray-700">Taufikurahman</span>
+                <span class="text-[10px] bg-gray-800/70 px-2 py-1 rounded-full text-gray-300 border border-gray-700">Siti Nurainah</span>
+                <span class="text-[10px] bg-gray-800/70 px-2 py-1 rounded-full text-gray-300 border border-gray-700">Siti Faiqoh</span>
+                <span class="text-[10px] bg-gray-800/70 px-2 py-1 rounded-full text-gray-300 border border-gray-700">Fajar Dwi</span>
+                <span class="text-[10px] bg-gray-800/70 px-2 py-1 rounded-full text-gray-300 border border-gray-700">Dzal Hari</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 max-w-6xl w-full mx-auto px-4 py-8 flex-grow grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="md:col-span-4">
+            <div class="glass-card rounded-3xl p-5 sm:p-6 border border-sky-500/20 overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+                    <div class="max-w-2xl">
+                        <div class="hero-badge inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-200 mb-3">Materi Interaktif</div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white">Jelajahi sistem persamaan linier dengan pengalaman belajar yang lebih hidup</h2>
+                        <p class="mt-2 text-sm sm:text-base text-gray-400">Setiap soal disajikan dengan penjelasan visual, tombol navigasi yang lebih nyaman, dan panel input yang memudahkan eksplorasi angka sendiri.</p>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-slate-900/70 px-4 py-3 text-sm text-gray-300">
+                        <p class="font-semibold text-white">✨ Fokus pembelajaran</p>
+                        <p class="mt-1 text-gray-400">Substitusi, eliminasi, dan matriks</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="md:col-span-1 space-y-2">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 mb-3">Daftar Soal UAS</h3>
+            <button onclick="switchTab('soal1')" id="btn-soal1" class="tab-btn w-full text-left px-4 py-3 rounded-xl transition duration-200 glass-card border-l-4 border-l-emerald-500 text-emerald-400 font-medium text-sm">
+                Soal 1: SPL 2 Variabel
+            </button>
+            <button onclick="switchTab('soal2')" id="btn-soal2" class="tab-btn w-full text-left px-4 py-3 rounded-xl transition duration-200 hover:bg-gray-800/50 text-gray-400 font-medium text-sm">
+                Soal 2: SPL 3 Variabel & Matriks
+            </button>
+            <button onclick="switchTab('soal3')" id="btn-soal3" class="tab-btn w-full text-left px-4 py-3 rounded-xl transition duration-200 hover:bg-gray-800/50 text-gray-400 font-medium text-sm">
+                Soal 3: Eliminasi Gauss
+            </button>
+            <button onclick="switchTab('soal4')" id="btn-soal4" class="tab-btn w-full text-left px-4 py-3 rounded-xl transition duration-200 hover:bg-gray-800/50 text-gray-400 font-medium text-sm">
+                Soal 4: Gauss-Jordan
+            </button>
+            <button onclick="switchTab('soal5')" id="btn-soal5" class="tab-btn w-full text-left px-4 py-3 rounded-xl transition duration-200 hover:bg-gray-800/50 text-gray-400 font-medium text-sm">
+                Soal 5: Aplikasi Real-Life
+            </button>
+        </div>
+
+        <div class="md:col-span-3">
+            
+            <div id="soal1" class="tab-content space-y-6">
+                <div class="glass-card p-6 rounded-2xl">
+                    <div class="flex justify-between items-start border-b border-gray-800 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-sky-400 tracking-wider uppercase">Metode Substitusi</span>
+                            <h2 class="text-xl font-bold text-white mt-1">Sistem Persamaan Linier Dua Variabel</h2>
+                        </div>
+                        <span class="text-xs bg-sky-500/10 text-sky-400 px-3 py-1 rounded-full border border-sky-500/20 font-medium">PJ: Taufikurahman A. Z.</span>
+                    </div>
+                    <div class="bg-gray-900/50 border border-gray-800 rounded-xl p-4 mb-6">
+                        <p class="text-sm text-gray-400 mb-2">Tentukan nilai yang memenuhi sistem berikut:</p>
+                        <div class="text-lg font-mono text-white pl-4 border-l-2 border-indigo-500 space-y-1">
+                            <div>3x + 2y = 16</div>
+                            <div>5x - y = 11</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 rounded-2xl border border-sky-500/20 bg-gradient-to-br from-sky-500/10 via-slate-900/70 to-indigo-500/10 p-4 shadow-inner shadow-sky-500/10">
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-sky-400">Coba Angka Sendiri</p>
+                                <p class="text-sm text-gray-300">Masukkan koefisien dan konstanta untuk sistem a_1x + b_1y = c_1 dan a_2x + b_2y = c_2.</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                            <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-3">
+                                <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Persamaan 1</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input id="a1" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="b1" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="c1" type="number" step="any" value="16" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                </div>
+                            </div>
+                            <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-3">
+                                <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Persamaan 2</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <input id="a2" type="number" step="any" value="5" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="b2" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="c2" type="number" step="any" value="11" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-3">
+                            <button type="button" onclick="hitungSPL2()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:scale-[1.02] hover:shadow-amber-400/30">Hitung Solusi</button>
+                            <button type="button" onclick="resetSPL2()" class="rounded-xl border border-gray-700 bg-gray-900/80 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white">Kembalikan ke Contoh</button>
+                        </div>
+                        <div id="hasil-spl2" class="mt-4 rounded-xl border border-sky-500/20 bg-gray-950/70 p-4">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-sky-400">Hasil dari input Anda</p>
+                            <div id="ringkasan-spl2" class="mt-2 font-mono text-sm text-gray-200"></div>
+                            <ol id="langkah-spl2" class="mt-3 space-y-2 text-sm text-gray-300"></ol>
+                        </div>
+                    </div>
+
+                    <h3 class="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wider">Langkah Penyelesaian</h3>
+                    <ol class="space-y-4 text-sm text-gray-300">
+                        <li class="flex gap-4 p-3 bg-gray-900/30 rounded-lg"><span class="font-bold text-sky-400">01</span> <div><p class="font-medium text-white">Nyatakan $y$ dari persamaan (2):</p><p class="font-mono text-sky-300 mt-1">5x - y = 11 &rArr; y = 5x - 11</p></div></li>
+                        <li class="flex gap-4 p-3 bg-gray-900/30 rounded-lg"><span class="font-bold text-sky-400">02</span> <div><p class="font-medium text-white">Substitusi $y$ ke persamaan (1):</p><p class="font-mono text-sky-300 mt-1">3x + 2(5x - 11) = 16<br>3x + 10x - 22 = 16<br>13x = 38 &rArr; x = 38/13</p></div></li>
+                        <li class="flex gap-4 p-3 bg-gray-900/30 rounded-lg"><span class="font-bold text-sky-400">03</span> <div><p class="font-medium text-white">Hitung nilai $y$:</p><p class="font-mono text-sky-300 mt-1">y = 5(38/13) - 11 = 190/13 - 143/13 = 47/13</p></div></li>
+                    </ol>
+                    <div class="mt-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between">
+                        <div><span class="text-xs uppercase text-emerald-400 font-bold tracking-wider">Solusi Akhir</span><p class="text-lg font-bold text-white font-mono">(x, y) = (38/13, 47/13)</p></div>
+                        <span class="text-emerald-400 text-sm font-medium">✓ Terverifikasi Benar</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="soal2" class="tab-content hidden space-y-6">
+                <div class="glass-card p-6 rounded-2xl">
+                    <div class="flex justify-between items-start border-b border-gray-800 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-sky-400 tracking-wider uppercase">Representasi Matriks & Eliminasi</span>
+                            <h2 class="text-xl font-bold text-white mt-1">SPL Tiga Variabel</h2>
+                        </div>
+                        <span class="text-xs bg-sky-500/10 text-sky-400 px-3 py-1 rounded-full border border-sky-500/20 font-medium">PJ: Siti Nurainah</span>
+                    </div>
+                    <div class="bg-gray-900/50 border border-gray-800 rounded-xl p-4 mb-6">
+                        <p class="text-sm text-gray-400 mb-4">Bentuk Matriks A \cdot X = B:</p>
+                        <div class="flex items-center gap-3 font-mono text-center overflow-x-auto py-2">
+                            <span class="text-gray-500 font-sans">A =</span>
+                            <div class="matrix-bracket px-3 py-2 grid grid-cols-3 gap-2 bg-gray-950/50">
+                                <div>1</div><div>2</div><div>3</div><div>2</div><div>-1</div><div>1</div><div>3</div><div>1</div><div>-2</div>
+                            </div>
+                            <span class="text-gray-500 font-sans">&sdot; X =</span>
+                            <div class="matrix-bracket px-2 py-2 grid grid-cols-1 gap-2 bg-gray-950/50">
+                                <div>x</div><div>y</div><div>z</div>
+                            </div>
+                            <span class="text-gray-500 font-sans">= B =</span>
+                            <div class="matrix-bracket px-3 py-2 grid grid-cols-1 gap-2 bg-gray-950/50">
+                                <div>14</div><div>3</div><div>-1</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 shadow-inner shadow-emerald-500/10">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Coba Angka Sendiri</p>
+                                    <p class="text-sm text-gray-300">Masukkan matriks koefisien 3×3 dan vektor hasil untuk mendapatkan nilai x, y, z.</p>
+                                </div>
+                            </div>
+                            <div class="grid gap-3 lg:grid-cols-2">
+                                <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Matriks A</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <input id="a21" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a22" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a23" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a24" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a25" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a26" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a27" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a28" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a29" type="number" step="any" value="-2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    </div>
+                                </div>
+                                <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Vektor B</p>
+                                    <div class="grid grid-cols-1 gap-2">
+                                        <input id="b21" type="number" step="any" value="14" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="b22" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="b23" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" onclick="hitungSoal2()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:scale-[1.02] hover:shadow-amber-400/30">Hitung Solusi</button>
+                                <button type="button" onclick="resetSoal2()" class="rounded-xl border border-gray-700 bg-gray-900/80 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white">Kembalikan ke Contoh</button>
+                            </div>
+                            <div id="hasil-soal2" class="mt-4 rounded-xl border border-emerald-500/20 bg-gray-950/70 p-4">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Hasil dari input Anda</p>
+                                <div id="ringkasan-soal2" class="mt-2 font-mono text-sm text-gray-200"></div>
+                                <ol id="langkah-soal2" class="mt-3 space-y-2 text-sm text-gray-300"></ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3 bg-gray-900/30 rounded-lg font-mono"><span class="text-amber-400 font-sans font-medium block mb-1">Eliminasi Variabel X:</span>P2 &larr; P2 - 2P1 &rArr; y + z = 5<br>P3 &larr; P3 - 3P1 &rArr; -5y - 11z = -43</div>
+                        <div class="p-3 bg-gray-900/30 rounded-lg font-mono"><span class="text-amber-400 font-sans font-medium block mb-1">Eliminasi Variabel Y:</span>P5 &larr; P5 + 5P4 &rArr; -6z = -18 &rArr; <span class="text-sky-400 font-bold">z = 3</span></div>
+                        <div class="p-3 bg-gray-900/30 rounded-lg font-mono"><span class="text-amber-400 font-sans font-medium block mb-1">Substitusi Balik:</span>y + 3 = 5 &rArr; <span class="text-sky-400 font-bold">y = 2</span><br>x + 2(2) + 3(3) = 14 &rArr; <span class="text-sky-400 font-bold">x = 1</span></div>
+                    </div>
+                    <div class="mt-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center font-mono text-white text-lg font-bold">
+                        (x, y, z) = (1, 2, 3) ✓
+                    </div>
+                </div>
+            </div>
+
+            <div id="soal3" class="tab-content hidden space-y-6">
+                <div class="glass-card p-6 rounded-2xl">
+                    <div class="flex justify-between items-start border-b border-gray-800 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-red-400 tracking-wider uppercase">Eliminasi Gauss</span>
+                            <h2 class="text-xl font-bold text-white mt-1">Kasus Matriks Inkonsisten</h2>
+                        </div>
+                        <span class="text-xs bg-red-500/10 text-red-400 px-3 py-1 rounded-full border border-red-500/20 font-medium">PJ: Siti Faiqoh A.</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4">Operasi Baris pada Matriks Augmented [A \mid B]:</p>
+                    <div class="mb-6 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 shadow-inner shadow-amber-500/10">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-300">Coba Angka Sendiri</p>
+                                    <p class="text-sm text-gray-300">Masukkan matriks augmented 3×4 untuk memeriksa apakah sistemnya konsisten.</p>
+                                </div>
+                            </div>
+                            <div class="grid gap-3 lg:grid-cols-2">
+                                <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Matriks Augmented</p>
+                                    <div class="grid grid-cols-4 gap-2">
+                                        <input id="a31" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a32" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a33" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a34" type="number" step="any" value="4" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a35" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a36" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a37" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a38" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a39" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a310" type="number" step="any" value="-3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a311" type="number" step="any" value="6" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a312" type="number" step="any" value="8" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" onclick="hitungSoal3()" class="rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:scale-[1.02] hover:shadow-emerald-400/30">Periksa Konsistensi</button>
+                                <button type="button" onclick="resetSoal3()" class="rounded-xl border border-gray-700 bg-gray-900/80 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white">Kembalikan ke Contoh</button>
+                            </div>
+                            <div id="hasil-soal3" class="mt-4 rounded-xl border border-amber-500/20 bg-gray-950/70 p-4">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-amber-300">Hasil dari input Anda</p>
+                                <div id="ringkasan-soal3" class="mt-2 font-mono text-sm text-gray-200"></div>
+                                <div id="matrix-soal3" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4 font-mono text-sm">
+                        <div class="flex items-center gap-4 flex-wrap">
+                            <div class="matrix-bracket px-4 py-2 grid grid-cols-4 gap-x-4 gap-y-1 bg-gray-950/50 text-center">
+                                <div>1</div><div>-1</div><div>2</div><div class="text-indigo-400">4</div>
+                                <div>2</div><div>1</div><div>-1</div><div class="text-indigo-400">3</div>
+                                <div>3</div><div>-3</div><div>6</div><div class="text-indigo-400">8</div>
+                            </div>
+                            <div class="text-gray-500 text-xs">R2 &larr; R2 - 2R1<br>R3 &larr; R3 - 3R1</div>
+                            <div class="matrix-bracket px-4 py-2 grid grid-cols-4 gap-x-4 gap-y-1 bg-gray-950/50 text-center">
+                                <div>1</div><div>-1</div><div>2</div><div class="text-indigo-400">4</div>
+                                <div class="text-red-400">0</div><div class="text-red-400">3</div><div class="text-red-400">-5</div><div class="text-red-400">-5</div>
+                                <div class="text-red-400">0</div><div class="text-red-400">0</div><div class="text-red-400">0</div><div class="text-red-400">-4</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                        <span class="text-xs uppercase text-red-400 font-bold tracking-wider">Kontradiksi Ditemukan</span>
+                        <p class="text-sm text-gray-300 mt-1 font-mono">Baris ke-3 menghasilkan: 0x + 0y + 0z = -4 &rArr; <span class="font-bold text-red-400">0 = -4 (SALAH)</span></p>
+                        <p class="text-xs text-gray-400 mt-2 italic">*Kesimpulan: Sistem persamaan linier ini inkonsisten dan tidak memiliki solusi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="soal4" class="tab-content hidden space-y-6">
+                <div class="glass-card p-6 rounded-2xl">
+                    <div class="flex justify-between items-start border-b border-gray-800 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-sky-400 tracking-wider uppercase">Eliminasi Gauss-Jordan</span>
+                            <h2 class="text-xl font-bold text-white mt-1">Bentuk Eselon Baris Tereduksi (RREF)</h2>
+                        </div>
+                        <span class="text-xs bg-sky-500/10 text-sky-400 px-3 py-1 rounded-full border border-sky-500/20 font-medium">PJ: Fajar Dwi S.</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-3">Hasil transformasi akhir matriks identitas:</p>
+                    <div class="mb-6 rounded-2xl border border-sky-500/20 bg-sky-500/10 p-4 shadow-inner shadow-sky-500/10">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Coba Angka Sendiri</p>
+                                    <p class="text-sm text-gray-300">Masukkan matriks augmented 3×4 untuk melihat bentuk RREF dan solusi.</p>
+                                </div>
+                            </div>
+                            <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Matriks Augmented</p>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <input id="a41" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a42" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a43" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a44" type="number" step="any" value="4" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a45" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a46" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a47" type="number" step="any" value="-1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a48" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a49" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a410" type="number" step="any" value="-3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a411" type="number" step="any" value="6" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    <input id="a412" type="number" step="any" value="8" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" onclick="hitungSoal4()" class="rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:scale-[1.02] hover:shadow-emerald-400/30">Transformasi RREF</button>
+                                <button type="button" onclick="resetSoal4()" class="rounded-xl border border-gray-700 bg-gray-900/80 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white">Kembalikan ke Contoh</button>
+                            </div>
+                            <div id="hasil-soal4" class="mt-4 rounded-xl border border-sky-500/20 bg-gray-950/70 p-4">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Hasil dari input Anda</p>
+                                <div id="ringkasan-soal4" class="mt-2 font-mono text-sm text-gray-200"></div>
+                                <div id="matrix-soal4" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="matrix-bracket max-w-xs mx-auto px-6 py-4 grid grid-cols-4 gap-x-6 gap-y-2 bg-gray-950/80 text-center font-mono text-base shadow-xl mb-4">
+                        <div class="text-sky-400 font-bold">1</div><div>0</div><div>0</div><div class="text-emerald-400 font-bold">2</div>
+                        <div>0</div><div class="text-sky-400 font-bold">1</div><div>0</div><div class="text-emerald-400 font-bold">1</div>
+                        <div>0</div><div>0</div><div class="text-sky-400 font-bold">1</div><div class="text-emerald-400 font-bold">2</div>
+                    </div>
+                    <div class="p-4 bg-gray-900/50 border border-gray-800 rounded-xl grid grid-cols-3 gap-4 text-center font-mono">
+                        <div><span class="text-xs text-gray-500 block">Nilai X</span><span class="text-xl font-bold text-white">2</span></div>
+                        <div><span class="text-xs text-gray-500 block">Nilai Y</span><span class="text-xl font-bold text-white">1</span></div>
+                        <div><span class="text-xs text-gray-500 block">Nilai Z</span><span class="text-xl font-bold text-white">2</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="soal5" class="tab-content hidden space-y-6">
+                <div class="glass-card p-6 rounded-2xl">
+                    <div class="flex justify-between items-start border-b border-gray-800 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-amber-400 tracking-wider uppercase">Studi Kasus Kafe</span>
+                            <h2 class="text-xl font-bold text-white mt-1">Aplikasi SPL dalam Kehidupan Nyata</h2>
+                        </div>
+                        <span class="text-xs bg-amber-500/10 text-amber-400 px-3 py-1 rounded-full border border-amber-500/20 font-medium">PJ: Dzal Hari M.</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="p-4 bg-amber-500/5 border border-amber-500/10 rounded-xl text-center">
+                            <span class="text-2xl">🍹</span>
+                            <h4 class="text-sm font-semibold text-gray-300 mt-1">Es Teh</h4>
+                            <p class="text-xl font-bold text-amber-400 mt-2">Rp 10.000</p>
+                        </div>
+                        <div class="p-4 bg-brown-500/5 border border-amber-700/20 rounded-xl text-center bg-gray-900/20">
+                            <span class="text-2xl">☕</span>
+                            <h4 class="text-sm font-semibold text-gray-300 mt-1">Es Kopi</h4>
+                            <p class="text-xl font-bold text-amber-400 mt-2">Rp 15.000</p>
+                        </div>
+                        <div class="p-4 bg-amber-500/5 border border-amber-500/10 rounded-xl text-center">
+                            <span class="text-2xl">🍫</span>
+                            <h4 class="text-sm font-semibold text-gray-300 mt-1">Es Cokelat</h4>
+                            <p class="text-xl font-bold text-amber-400 mt-2">Rp 10.000</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 shadow-inner shadow-emerald-500/10">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Coba Angka Sendiri</p>
+                                    <p class="text-sm text-gray-300">Sesuaikan angka untuk sistem kafe dan temukan nilai t, k, c.</p>
+                                </div>
+                            </div>
+                            <div class="grid gap-3 lg:grid-cols-2">
+                                <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Koefisien</p>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <input id="a51" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="b51" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="c51" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a52" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="b52" type="number" step="any" value="2" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="c52" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="a53" type="number" step="any" value="3" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="b53" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="c53" type="number" step="any" value="1" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    </div>
+                                </div>
+                                <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Hasil</p>
+                                    <div class="grid grid-cols-1 gap-2">
+                                        <input id="d51" type="number" step="any" value="55" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="d52" type="number" step="any" value="50" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                        <input id="d53" type="number" step="any" value="55" class="input-field w-full rounded-xl px-2 py-2 text-sm text-white outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" onclick="hitungSoal5()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:scale-[1.02] hover:shadow-amber-400/30">Hitung t,k,c</button>
+                                <button type="button" onclick="resetSoal5()" class="rounded-xl border border-gray-700 bg-gray-900/80 px-4 py-2 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white">Kembalikan ke Contoh</button>
+                            </div>
+                            <div id="hasil-soal5" class="mt-4 rounded-xl border border-emerald-500/20 bg-gray-950/70 p-4">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Hasil dari input Anda</p>
+                                <div id="ringkasan-soal5" class="mt-2 font-mono text-sm text-gray-200"></div>
+                                <ol id="langkah-soal5" class="mt-3 space-y-2 text-sm text-gray-300"></ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-900/50 border border-gray-800 rounded-xl text-xs text-gray-400 space-y-1 font-mono">
+                        <p class="font-sans text-sm text-gray-300 mb-1 font-semibold">Data Modeling (dalam ribuan):</p>
+                        <p>Hari 1: 2t + k + 2c = 55</p>
+                        <p>Hari 2: t + 2k + c = 50</p>
+                        <p>Hari 3: 3t + k + c = 55</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-6 border-t border-gray-900 text-xs text-gray-600 bg-gray-950/20">
+        &copy; 2026 I253C Project UAS Kelompok Aljabar Linier. All Rights Reserved.
+    </footer>
+
+    <script>
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            // Show selected content
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Reset button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('glass-card', 'border-l-4', 'border-l-sky-500', 'text-sky-400');
+                btn.classList.add('text-gray-400', 'hover:bg-gray-800/50');
+            });
+            // Set active button style
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('glass-card', 'border-l-4', 'border-l-emerald-500', 'text-emerald-400');
+            activeBtn.classList.remove('text-gray-400', 'hover:bg-gray-800/50');
+        }
+
+        function formatNumber(value) {
+            if (Math.abs(value) < 1e-10) return '0';
+            if (Number.isInteger(value)) return String(value);
+            return value.toFixed(6).replace(/\.0+$|(?<=\.[0-9]*[1-9])0+$/g, '');
+        }
+
+        function getNumber(id) {
+            const value = parseFloat(document.getElementById(id).value);
+            return Number.isFinite(value) ? value : 0;
+        }
+
+        function isNearZero(value) {
+            return Math.abs(value) < 1e-10;
+        }
+
+        function solve3x3(a11, a12, a13, a21, a22, a23, a31, a32, a33, b1, b2, b3) {
+            const det = a11 * (a22 * a33 - a23 * a32) - a12 * (a21 * a33 - a23 * a31) + a13 * (a21 * a32 - a22 * a31);
+            if (isNearZero(det)) return null;
+            const detX = b1 * (a22 * a33 - a23 * a32) - a12 * (b2 * a33 - a23 * b3) + a13 * (b2 * a32 - a22 * b3);
+            const detY = a11 * (b2 * a33 - a23 * b3) - b1 * (a21 * a33 - a23 * a31) + a13 * (a21 * b3 - b2 * a31);
+            const detZ = a11 * (a22 * b3 - b2 * a32) - a12 * (a21 * b3 - b2 * a31) + b1 * (a21 * a32 - a22 * a31);
+            return { x: detX / det, y: detY / det, z: detZ / det, det, detX, detY, detZ };
+        }
+
+        function toRREF(matrix) {
+            const m = matrix.map(row => row.slice());
+            let lead = 0;
+            const rows = m.length;
+            const cols = m[0].length;
+            for (let r = 0; r < rows; r++) {
+                if (lead >= cols) break;
+                let i = r;
+                while (i < rows && isNearZero(m[i][lead])) {
+                    i += 1;
+                }
+                if (i === rows) {
+                    lead += 1;
+                    r -= 1;
+                    continue;
+                }
+                [m[i], m[r]] = [m[r], m[i]];
+                const lv = m[r][lead];
+                for (let j = lead; j < cols; j++) {
+                    m[r][j] /= lv;
+                }
+                for (let ii = 0; ii < rows; ii++) {
+                    if (ii !== r) {
+                        const lv2 = m[ii][lead];
+                        for (let j = lead; j < cols; j++) {
+                            m[ii][j] -= lv2 * m[r][j];
+                        }
+                    }
+                }
+                lead += 1;
+            }
+            return m;
+        }
+
+        function formatMatrixHtml(matrix) {
+            let html = '<div class="space-y-2">';
+            matrix.forEach(row => {
+                html += '<div class="grid gap-2" style="grid-template-columns: repeat(' + row.length + ', minmax(0, 1fr));">';
+                row.forEach(cell => {
+                    html += '<div class="rounded-xl bg-white/10 px-3 py-2 text-right text-sm text-white">' + formatNumber(cell) + '</div>';
+                });
+                html += '</div>';
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function analyzeAugmentedMatrix(matrix) {
+            const rref = toRREF(matrix);
+            let inconsistent = false;
+            let rankA = 0;
+            const cols = matrix[0].length;
+            rref.forEach(row => {
+                const rowA = row.slice(0, cols - 1);
+                const last = row[cols - 1];
+                const nonzeroA = rowA.some(v => !isNearZero(v));
+                const nonzeroAug = nonzeroA || !isNearZero(last);
+                if (nonzeroA) rankA += 1;
+                if (!nonzeroA && !isNearZero(last)) inconsistent = true;
+            });
+            return { rref, inconsistent, rankA, hasUnique: !inconsistent && rankA === matrix.length };
+        }
+
+        function hitungSoal2() {
+            const a11 = getNumber('a21');
+            const a12 = getNumber('a22');
+            const a13 = getNumber('a23');
+            const a21 = getNumber('a24');
+            const a22 = getNumber('a25');
+            const a23 = getNumber('a26');
+            const a31 = getNumber('a27');
+            const a32 = getNumber('a28');
+            const a33 = getNumber('a29');
+            const b1 = getNumber('b21');
+            const b2 = getNumber('b22');
+            const b3 = getNumber('b23');
+            const result = solve3x3(a11, a12, a13, a21, a22, a23, a31, a32, a33, b1, b2, b3);
+            const ringkasan = document.getElementById('ringkasan-soal2');
+            const langkah = document.getElementById('langkah-soal2');
+            if (!result) {
+                ringkasan.innerHTML = '<p class="text-amber-300">Determinan 0, tidak ada solusi tunggal atau solusi tak hingga.</p>';
+                langkah.innerHTML = `
+                    <li>Det = ${formatNumber(a11)}×(${formatNumber(a22)}×${formatNumber(a33)} - ${formatNumber(a23)}×${formatNumber(a32)})
+                        - ${formatNumber(a12)}×(${formatNumber(a21)}×${formatNumber(a33)} - ${formatNumber(a23)}×${formatNumber(a31)})
+                        + ${formatNumber(a13)}×(${formatNumber(a21)}×${formatNumber(a32)} - ${formatNumber(a22)}×${formatNumber(a31)}) = 0</li>
+                `;
+                return;
+            }
+            ringkasan.innerHTML = `<p class="font-semibold text-emerald-300">Solusi: (x, y, z) = (${formatNumber(result.x)}, ${formatNumber(result.y)}, ${formatNumber(result.z)})</p>`;
+            langkah.innerHTML = `
+                <li>Det = ${formatNumber(result.det)}</li>
+                <li>Det X = ${formatNumber(result.detX)}</li>
+                <li>Det Y = ${formatNumber(result.detY)}</li>
+                <li>Det Z = ${formatNumber(result.detZ)}</li>
+                <li>x = DetX / Det = ${formatNumber(result.x)}</li>
+                <li>y = DetY / Det = ${formatNumber(result.y)}</li>
+                <li>z = DetZ / Det = ${formatNumber(result.z)}</li>
+            `;
+        }
+
+        function resetSoal2() {
+            document.getElementById('a21').value = '1';
+            document.getElementById('a22').value = '2';
+            document.getElementById('a23').value = '3';
+            document.getElementById('a24').value = '2';
+            document.getElementById('a25').value = '-1';
+            document.getElementById('a26').value = '1';
+            document.getElementById('a27').value = '3';
+            document.getElementById('a28').value = '1';
+            document.getElementById('a29').value = '-2';
+            document.getElementById('b21').value = '14';
+            document.getElementById('b22').value = '3';
+            document.getElementById('b23').value = '-1';
+            hitungSoal2();
+        }
+
+        function hitungSoal3() {
+            const matrix = [
+                [getNumber('a31'), getNumber('a32'), getNumber('a33'), getNumber('a34')],
+                [getNumber('a35'), getNumber('a36'), getNumber('a37'), getNumber('a38')],
+                [getNumber('a39'), getNumber('a310'), getNumber('a311'), getNumber('a312')]
+            ];
+            const result = analyzeAugmentedMatrix(matrix);
+            const ringkasan = document.getElementById('ringkasan-soal3');
+            const matrixHtml = document.getElementById('matrix-soal3');
+            if (result.inconsistent) {
+                ringkasan.innerHTML = '<p class="text-amber-300">Sistem inkonsisten: tidak ada solusi.</p>';
+            } else if (result.hasUnique) {
+                ringkasan.innerHTML = '<p class="text-emerald-300">Sistem konsisten dan unik. Lengkapi langkah di bawah untuk mendapat solusi.</p>';
+            } else {
+                ringkasan.innerHTML = '<p class="text-sky-300">Sistem konsisten dengan solusi tak hingga.</p>';
+            }
+            matrixHtml.innerHTML = '<div class="text-sm text-gray-200 font-mono">RREF: </div>' + formatMatrixHtml(result.rref);
+        }
+
+        function resetSoal3() {
+            document.getElementById('a31').value = '1';
+            document.getElementById('a32').value = '-1';
+            document.getElementById('a33').value = '2';
+            document.getElementById('a34').value = '4';
+            document.getElementById('a35').value = '2';
+            document.getElementById('a36').value = '1';
+            document.getElementById('a37').value = '-1';
+            document.getElementById('a38').value = '3';
+            document.getElementById('a39').value = '3';
+            document.getElementById('a310').value = '-3';
+            document.getElementById('a311').value = '6';
+            document.getElementById('a312').value = '8';
+            hitungSoal3();
+        }
+
+        function hitungSoal4() {
+            const matrix = [
+                [getNumber('a41'), getNumber('a42'), getNumber('a43'), getNumber('a44')],
+                [getNumber('a45'), getNumber('a46'), getNumber('a47'), getNumber('a48')],
+                [getNumber('a49'), getNumber('a410'), getNumber('a411'), getNumber('a412')]
+            ];
+            const result = analyzeAugmentedMatrix(matrix);
+            const ringkasan = document.getElementById('ringkasan-soal4');
+            const matrixHtml = document.getElementById('matrix-soal4');
+            if (result.inconsistent) {
+                ringkasan.innerHTML = '<p class="text-amber-300">Sistem inkonsisten dan tidak dapat dibawa ke solusi x, y, z.</p>';
+            } else if (result.hasUnique) {
+                const sol = toRREF(matrix);
+                const x = formatNumber(sol[0][3]);
+                const y = formatNumber(sol[1][3]);
+                const z = formatNumber(sol[2][3]);
+                ringkasan.innerHTML = `<p class="text-emerald-300">Solusi unik: (x, y, z) = (${x}, ${y}, ${z})</p>`;
+            } else {
+                ringkasan.innerHTML = '<p class="text-sky-300">Sistem konsisten dengan solusi tak hingga.</p>';
+            }
+            matrixHtml.innerHTML = '<div class="text-sm text-gray-200 font-mono">RREF: </div>' + formatMatrixHtml(result.rref);
+        }
+
+        function resetSoal4() {
+            document.getElementById('a41').value = '1';
+            document.getElementById('a42').value = '-1';
+            document.getElementById('a43').value = '2';
+            document.getElementById('a44').value = '4';
+            document.getElementById('a45').value = '2';
+            document.getElementById('a46').value = '1';
+            document.getElementById('a47').value = '-1';
+            document.getElementById('a48').value = '3';
+            document.getElementById('a49').value = '3';
+            document.getElementById('a410').value = '-3';
+            document.getElementById('a411').value = '6';
+            document.getElementById('a412').value = '8';
+            hitungSoal4();
+        }
+
+        function hitungSoal5() {
+            const a11 = getNumber('a51');
+            const a12 = getNumber('b51');
+            const a13 = getNumber('c51');
+            const a21 = getNumber('a52');
+            const a22 = getNumber('b52');
+            const a23 = getNumber('c52');
+            const a31 = getNumber('a53');
+            const a32 = getNumber('b53');
+            const a33 = getNumber('c53');
+            const b1 = getNumber('d51');
+            const b2 = getNumber('d52');
+            const b3 = getNumber('d53');
+            const result = solve3x3(a11, a12, a13, a21, a22, a23, a31, a32, a33, b1, b2, b3);
+            const ringkasan = document.getElementById('ringkasan-soal5');
+            const langkah = document.getElementById('langkah-soal5');
+            if (!result) {
+                ringkasan.innerHTML = '<p class="text-amber-300">Sistem tidak memiliki solusi tunggal dengan konfigurasi angka ini.</p>';
+                langkah.innerHTML = '<li>Determinan sistem adalah 0, sehingga tidak ada solusi tunggal.</li>';
+                return;
+            }
+            ringkasan.innerHTML = `<p class="font-semibold text-emerald-300">Solusi: (t, k, c) = (${formatNumber(result.x)}, ${formatNumber(result.y)}, ${formatNumber(result.z)})</p>`;
+            langkah.innerHTML = `
+                <li>Det = ${formatNumber(result.det)}</li>
+                <li>Det t = ${formatNumber(result.detX)}</li>
+                <li>Det k = ${formatNumber(result.detY)}</li>
+                <li>Det c = ${formatNumber(result.detZ)}</li>
+                <li>t = Det t / Det = ${formatNumber(result.x)}</li>
+                <li>k = Det k / Det = ${formatNumber(result.y)}</li>
+                <li>c = Det c / Det = ${formatNumber(result.z)}</li>
+            `;
+        }
+
+        function resetSoal5() {
+            document.getElementById('a51').value = '2';
+            document.getElementById('b51').value = '1';
+            document.getElementById('c51').value = '2';
+            document.getElementById('a52').value = '1';
+            document.getElementById('b52').value = '2';
+            document.getElementById('c52').value = '1';
+            document.getElementById('a53').value = '3';
+            document.getElementById('b53').value = '1';
+            document.getElementById('c53').value = '1';
+            document.getElementById('d51').value = '55';
+            document.getElementById('d52').value = '50';
+            document.getElementById('d53').value = '55';
+            hitungSoal5();
+        }
+
+        function hitungSPL2() {
+            const a1 = getNumber('a1');
+            const b1 = getNumber('b1');
+            const c1 = getNumber('c1');
+            const a2 = getNumber('a2');
+            const b2 = getNumber('b2');
+            const c2 = getNumber('c2');
+
+            const det = a1 * b2 - a2 * b1;
+            const hasilBox = document.getElementById('hasil-spl2');
+            const ringkasan = document.getElementById('ringkasan-spl2');
+            const langkah = document.getElementById('langkah-spl2');
+
+            if (Math.abs(det) < 1e-10) {
+                hasilBox.className = 'mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4';
+                ringkasan.innerHTML = '<p class="text-amber-300">Determinan sama dengan 0, sehingga sistem tidak memiliki satu solusi tunggal.</p>';
+                langkah.innerHTML = `
+                    <li>Det = ${formatNumber(a1)}×${formatNumber(b2)} - ${formatNumber(a2)}×${formatNumber(b1)} = ${formatNumber(det)}</li>
+                    <li>Karena Det = 0, sistem ini tidak punya solusi tunggal.</li>
+                `;
+                return;
+            }
+
+            const x = (c1 * b2 - c2 * b1) / det;
+            const y = (a1 * c2 - a2 * c1) / det;
+
+            hasilBox.className = 'mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4';
+            ringkasan.innerHTML = `<p class="font-semibold text-emerald-300">Solusi: (${formatNumber(x)}, ${formatNumber(y)})</p>`;
+            langkah.innerHTML = `
+                <li>Det = ${formatNumber(a1)}×${formatNumber(b2)} - ${formatNumber(a2)}×${formatNumber(b1)} = ${formatNumber(det)}</li>
+                <li>Dx = ${formatNumber(c1)}×${formatNumber(b2)} - ${formatNumber(c2)}×${formatNumber(b1)} = ${formatNumber(c1 * b2 - c2 * b1)}</li>
+                <li>Dy = ${formatNumber(a1)}×${formatNumber(c2)} - ${formatNumber(a2)}×${formatNumber(c1)} = ${formatNumber(a1 * c2 - a2 * c1)}</li>
+                <li>x = Dx / Det = ${formatNumber(x)}</li>
+                <li>y = Dy / Det = ${formatNumber(y)}</li>
+            `;
+        }
+
+        function resetSPL2() {
+            document.getElementById('a1').value = '3';
+            document.getElementById('b1').value = '2';
+            document.getElementById('c1').value = '16';
+            document.getElementById('a2').value = '5';
+            document.getElementById('b2').value = '-1';
+            document.getElementById('c2').value = '11';
+            hitungSPL2();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            hitungSPL2();
+            hitungSoal2();
+            hitungSoal3();
+            hitungSoal4();
+            hitungSoal5();
+        });
+    </script>
+</body>
+</html>
